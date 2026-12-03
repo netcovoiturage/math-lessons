@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Квартили</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F7FAFD; --grid:#DCE7F2; --ink:#1B2430; --muted:#5A6878;
+  --blue:#2457C5; --red:#D2353F; --green:#1E8A4C; --violet:#8A3FC2; --orange:#C46A0A; --margin:#E58A94;
+  --card:#FFFFFF; --line:#C9D6E4; --hl:#FFF3B0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#17222C; --grid:#223241; --ink:#E8EEF4; --muted:#9AA9B8;
+    --blue:#6E9BFF; --red:#FF6F78; --green:#4CC384; --violet:#C08BFF; --orange:#F0A04B; --margin:#8A3E47;
+    --card:#1E2B37; --line:#33475A; --hl:#4A4320;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#17222C; --grid:#223241; --ink:#E8EEF4; --muted:#9AA9B8;
+  --blue:#6E9BFF; --red:#FF6F78; --green:#4CC384; --violet:#C08BFF; --orange:#F0A04B; --margin:#8A3E47;
+  --card:#1E2B37; --line:#33475A; --hl:#4A4320;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--ink);font:18px/1.6 "PT Sans",system-ui,sans-serif;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.page{max-width:1000px;margin:0 auto;padding:24px 20px 64px 44px;position:relative}
+.page::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:var(--margin)}
+h1,h2,h3{font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(2.3rem,6vw,3.4rem)}
+h2{font-size:2.2rem;margin:52px 0 12px}
+h3{font-size:1.6rem;margin:0 0 6px}
+p{max-width:68ch;margin:0 0 12px}
+.lead{color:var(--muted);font-size:1.1rem}
+.hint{color:var(--muted);font-size:.95rem}
+.b{color:var(--blue);font-weight:700}.r{color:var(--red);font-weight:700}.g{color:var(--green);font-weight:700}.v{color:var(--violet);font-weight:700}
+i{font-family:"Times New Roman",Georgia,serif;font-size:1.08em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.big{font-size:clamp(1.5rem,4.5vw,2rem);font-weight:700}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 20px}
+.sticky{background:var(--hl);border-radius:4px;padding:14px 20px;transform:rotate(-.5deg);box-shadow:2px 3px 0 var(--line);max-width:720px}
+.sticky p{margin:4px 0}.sticky ol{margin:6px 0 0;padding-left:22px}.sticky li{margin:4px 0}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:10px;padding:9px 16px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+button.primary{background:var(--green);border-color:var(--green);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.sl{display:grid;grid-template-columns:2em 1fr 2em;gap:10px;align-items:center;margin:6px 0;max-width:360px}
+.sl output{font-weight:700;text-align:right}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:st;position:relative;padding:6px 0 6px 42px;border-bottom:1px dashed var(--line)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:5px;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:Caveat,cursive;font-size:1.3rem;font-weight:700}
+.steps li.hidden{display:none}
+.steps li.show{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.ex .q{font-size:1.35rem;font-weight:700}
+.ex .row{margin-top:8px}.ex button{padding:6px 12px;font-size:.95rem}
+.quiz .q{font-size:1.5rem;font-weight:700;margin:6px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opts button{font-size:1.25rem;font-weight:700;padding:12px;text-align:center}
+.opts button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.opts button.no{border-color:var(--red);color:var(--red)}
+.fb{min-height:1.6em;font-weight:700;margin-top:10px}
+.fb.good{color:var(--green)}.fb.bad{color:var(--red)}
+.score{font-family:Caveat,cursive;font-size:1.6rem;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{padding:6px 12px;font-size:1rem}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.mist div{background:var(--card);border-left:5px solid var(--red);padding:14px 16px;border-radius:0 10px 10px 0}
+.mist .bad{color:var(--red);font-weight:700}
+.mist .bad::before{content:"✘ "}
+.mist b{color:var(--green)}
+.hw{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 20px;margin-bottom:14px;break-inside:avoid;max-width:760px}
+.hw p{margin:0;font-size:1.2rem;line-height:1.9}
+.hw .ans{margin-top:4px;color:var(--muted);font-size:1rem}
+.tag{display:inline-block;font-family:"PT Sans",sans-serif;font-size:.85rem;font-weight:700;border:1.5px solid var(--muted);color:var(--muted);border-radius:20px;padding:0 10px;margin-left:8px;vertical-align:middle}
+@media (max-width:760px){.page{padding-left:36px}.page::before{left:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff;color:#000}
+  body.print-hw .page>*:not(#hwsec){display:none!important}
+  body.print-hw .page::before,body.print-hw #hwsec button{display:none!important}
+}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:700 14px "PT Sans",system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+svg text.rl{text-anchor:start}
+svg text.an{fill:var(--violet)}
+.ax{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round}
+.wh{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round}
+.bx{stroke:var(--ink);stroke-width:2.2;fill:var(--blue);fill-opacity:.16}
+.bx.c2{fill:var(--red)}
+.medl{stroke:var(--violet);stroke-width:4;stroke-linecap:round}
+.dot{fill:var(--blue)}
+.sp{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg text.spt{fill:var(--muted)}
+.figbox{max-width:560px;margin:6px auto 10px}
+.figbox.l{margin-left:0}
+.qrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 5px;margin:8px 0}
+.cell{display:inline-flex;flex-direction:column;align-items:center}
+.cell small{min-height:1.4em;font-size:1rem;font-weight:700;color:var(--violet);white-space:nowrap}
+.chip{display:inline-flex;justify-content:center;min-width:2.1em;padding:2px 7px;border:2px solid var(--line);border-radius:8px;font:inherit;font-weight:700;background:var(--card);color:var(--ink)}
+.chip.lo{border-color:var(--blue);color:var(--blue)}
+.chip.hi{border-color:var(--red);color:var(--red)}
+.chip.mid{border-color:var(--violet);color:var(--violet)}
+.chip.lo.qm{background:var(--blue);color:var(--card)}
+.chip.hi.qm{background:var(--red);color:var(--card)}
+.chip.mid.qm{background:var(--violet);color:var(--card)}
+button.chip:hover{text-decoration:line-through}
+.cut .bar{width:3px;height:2.1em;border-radius:2px;background:var(--violet)}
+.calc p{margin:4px 0;max-width:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.stats div{border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.stats span{display:block;font-size:.9rem;color:var(--muted)}
+.stats b{font-size:1.35rem}
+.stats .chg{border-color:var(--red)}.stats .chg b{color:var(--red)}
+.stats .same{border-color:var(--green)}.stats .same b{color:var(--green)}
+input[type=number]{font:inherit;font-weight:700;width:5em;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
+.ex .q{font-size:1.1rem}
+.quiz .q{font-size:1.25rem}
+.opts button{font-size:1.1rem}
+.hw .space{display:none}
+@media print{.hw .space{display:block;height:110px}.hw{border-color:#999}}
+</style></head><body>
+<main class="page">
+  <h1>Квартили: <i>Q</i>₁, <i>Q</i>₂, <i>Q</i>₃</h1>
+  <p class="lead">Медиана делит данные пополам. А если разделить их на четыре равные части? Получатся квартили — они показывают не только «середину» данных, но и то, насколько сильно данные разбросаны.</p>
+
+  <h2>Вспомним: медиана</h2>
+  <div class="sticky">
+    <p><b>Медиана</b> — число, которое делит <b>упорядоченный</b> ряд пополам.</p>
+    <p>Если чисел <b>нечётное</b> количество — это число, стоящее посередине: в ряду 2, 5, <span class="v">7</span>, 8, 11 медиана равна 7.</p>
+    <p>Если чисел <b>чётное</b> количество — это полусумма двух средних: в ряду 2, 5, <span class="v">7, 9</span>, 10, 14 медиана равна (7 + 9) : 2 = 8.</p>
+  </div>
+
+  <h2>Что такое квартили</h2>
+  <p>Слово «квартиль» происходит от латинского <i>quartus</i> — «четвёртый». Три квартиля делят упорядоченный ряд на <b>четыре части</b>, в каждой из которых поровну чисел.</p>
+  <div class="card">
+    <p class="hint">Оценки за тест у 12 учеников (в баллах), по возрастанию:</p>
+    <div class="qrow" data-row="2,3,5,6,8,9,11,12,14,15,17,20"></div>
+    <p style="margin-top:10px">В каждой из четырёх частей — по три числа. Границы частей и есть квартили.</p>
+  </div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:18px">
+    <div class="card"><h3 class="b">Первый квартиль <i>Q</i>₁</h3><p>Медиана <b>нижней половины</b> ряда.</p><p class="hint">Примерно четверть (25%) значений не больше <i>Q</i>₁.</p></div>
+    <div class="card"><h3 class="v">Второй квартиль <i>Q</i>₂</h3><p>Это просто <b>медиана</b> всего ряда.</p><p class="hint">Примерно половина (50%) значений не больше <i>Q</i>₂.</p></div>
+    <div class="card"><h3 class="r">Третий квартиль <i>Q</i>₃</h3><p>Медиана <b>верхней половины</b> ряда.</p><p class="hint">Примерно три четверти (75%) значений не больше <i>Q</i>₃.</p></div>
+  </div>
+
+  <h2>Как найти квартили</h2>
+  <div class="sticky">
+    <ol>
+      <li><b>Упорядочи</b> ряд по возрастанию.</li>
+      <li>Найди <b>медиану</b> — это <i>Q</i>₂.</li>
+      <li>Раздели ряд на <span class="b">нижнюю</span> и <span class="r">верхнюю</span> половины.</li>
+      <li>Медиана нижней половины — <i>Q</i>₁, медиана верхней — <i>Q</i>₃.</li>
+    </ol>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><h3>Чисел чётное количество</h3>
+      <p>Ряд делится ровно пополам.</p>
+      <div class="qrow" data-row="1,3,4,6,7,9,10,13"></div>
+      <p class="hint">8 чисел: по 4 в каждой половине.</p></div>
+    <div class="card"><h3>Чисел нечётное количество</h3>
+      <p>Среднее число — медиана. Его <b>не включаем</b> ни в одну из половин.</p>
+      <div class="qrow" data-row="1,3,4,6,7,9,10,13,16"></div>
+      <p class="hint">9 чисел: медиана и по 4 числа в половинах.</p></div>
+  </div>
+  <p class="hint" style="margin-top:14px">В некоторых учебниках и в компьютерных программах квартили считают по немного другим правилам, поэтому ответы могут чуть-чуть отличаться. В этом уроке везде используем правило «медиана половины».</p>
+
+  <h2>Лаборатория</h2>
+  <p>Меняй набор чисел и смотри, как двигаются квартили. Нажми на число, чтобы убрать его.</p>
+  <div class="card">
+    <div class="qrow" id="lrow"></div>
+    <div class="row">
+      <label for="lnum" class="hint">Число от 0 до 30:</label>
+      <input type="number" id="lnum" min="0" max="30" step="1" value="16" inputmode="numeric">
+      <button class="primary" id="ladd">Добавить</button><button id="lrand">Случайный набор</button>
+    </div>
+    <p class="hint" id="lmsg" style="margin-top:8px" aria-live="polite"></p>
+    <div class="calc" id="lcalc" aria-live="polite"></div>
+    <div class="figbox" id="lfig"></div>
+    <p class="hint">Точки — сами числа. Над ними — диаграмма «ящик с усами», о ней — в следующем разделе.</p>
+  </div>
+
+  <h2>Межквартильный размах и «ящик с усами»</h2>
+  <div class="sticky">
+    <p><b>Размах</b> = наибольшее значение − наименьшее значение.</p>
+    <p><b>Межквартильный размах</b> = <i>Q</i>₃ − <i>Q</i>₁. Он показывает, насколько разбросана <b>средняя половина</b> данных.</p>
+  </div>
+  <p style="margin-top:18px">Пять чисел — наименьшее значение, <i>Q</i>₁, <i>Q</i>₂, <i>Q</i>₃ и наибольшее значение — удобно показывать одной картинкой. Её называют <b>диаграммой размаха</b> или «ящиком с усами».</p>
+  <div class="card">
+    <div class="figbox" data-f="anat"></div>
+    <p><b>Ящик</b> тянется от <i>Q</i>₁ до <i>Q</i>₃ — в нём средняя половина данных. <span class="v">Черта внутри</span> — медиана. <b>Усы</b> доходят до наименьшего и наибольшего значений.</p>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Зачем нужен межквартильный размах?</h3>
+    <p>Девять учеников записали, сколько минут они добираются до школы: 10, 12, 15, 15, 18, 20, 22, 25 и ещё один — <b id="oval"></b> мин. Двигай ползунок: пусть последний ученик живёт всё дальше.</p>
+    <label for="osl" class="hint">Время последнего ученика</label>
+    <input type="range" id="osl" min="25" max="90" value="28" style="max-width:420px;display:block">
+    <div class="figbox" id="ofig"></div>
+    <div class="stats" id="ostats"></div>
+    <p class="hint" id="omsg" style="margin-top:10px" aria-live="polite"></p>
+  </div>
+
+  <h2>Разбираем задачи</h2>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))">
+    <div class="card ex"><div class="q">1. Девять семиклассников подтянулись на турнике 4, 9, 7, 12, 5, 10, 8, 15 и 6 раз. Найдите квартили и межквартильный размах.</div>
+      <ol class="steps">
+      <li>Упорядочим ряд: 4, 5, 6, 7, 8, 9, 10, 12, 15.</li>
+      <li class="hidden">Чисел 9 — нечётное количество. Медиана — пятое число: <span class="v"><i>Q</i>₂ = 8</span>.</li>
+      <li class="hidden">Нижняя половина (без медианы): <span class="b">4, 5, 6, 7</span>. Её медиана: <span class="b"><i>Q</i>₁ = (5 + 6) : 2 = 5,5</span>.</li>
+      <li class="hidden">Верхняя половина: <span class="r">9, 10, 12, 15</span>. Её медиана: <span class="r"><i>Q</i>₃ = (10 + 12) : 2 = 11</span>.</li>
+      <li class="hidden">Межквартильный размах: <span class="g"><i>Q</i>₃ − <i>Q</i>₁ = 11 − 5,5 = 5,5</span>.<div class="qrow" data-row="4,5,6,7,8,9,10,12,15"></div></li></ol>
+      <div class="row"><button class="primary nx">Дальше</button><button class="rs">Сначала</button></div></div>
+    <div class="card ex"><div class="q">2. Рост десяти учеников (в см): 152, 148, 160, 155, 150, 158, 163, 149, 156, 154. Найдите квартили и межквартильный размах.</div>
+      <ol class="steps">
+      <li>Упорядочим ряд: 148, 149, 150, 152, 154, 155, 156, 158, 160, 163.</li>
+      <li class="hidden">Чисел 10 — чётное количество. Медиана — полусумма пятого и шестого чисел: <span class="v"><i>Q</i>₂ = (154 + 155) : 2 = 154,5</span>.</li>
+      <li class="hidden">Нижняя половина — первые пять чисел: <span class="b">148, 149, 150, 152, 154</span>. Её медиана — третье число: <span class="b"><i>Q</i>₁ = 150</span>.</li>
+      <li class="hidden">Верхняя половина: <span class="r">155, 156, 158, 160, 163</span>, значит <span class="r"><i>Q</i>₃ = 158</span>.</li>
+      <li class="hidden">Межквартильный размах: <span class="g">158 − 150 = 8 см</span>. Рост средней половины учеников различается не больше чем на 8 см.</li></ol>
+      <div class="row"><button class="primary nx">Дальше</button><button class="rs">Сначала</button></div></div>
+    <div class="card ex"><div class="q">3. На диаграмме — результаты теста (в баллах). Найдите квартили, размах и межквартильный размах. Какая часть учеников набрала от 5 до 12 баллов?</div>
+      <div class="figbox" data-f="e3"></div><ol class="steps">
+      <li>Усы: наименьшее значение — 2, наибольшее — 18. Размах: 18 − 2 = 16.</li>
+      <li class="hidden">Левый край ящика: <span class="b"><i>Q</i>₁ = 5</span>. Правый край: <span class="r"><i>Q</i>₃ = 12</span>.</li>
+      <li class="hidden">Черта внутри ящика — медиана: <span class="v"><i>Q</i>₂ = 8</span>.</li>
+      <li class="hidden">Межквартильный размах: <span class="g">12 − 5 = 7</span>.</li>
+      <li class="hidden">От 5 до 12 — это от <i>Q</i>₁ до <i>Q</i>₃, то есть весь ящик: <span class="g">примерно половина учеников</span>.</li></ol>
+      <div class="row"><button class="primary nx">Дальше</button><button class="rs">Сначала</button></div></div>
+    <div class="card ex"><div class="q">4. Два класса написали одну и ту же контрольную. Сравните результаты по диаграммам.</div>
+      <div class="figbox" data-f="e4"></div><ol class="steps">
+      <li>Медианы одинаковые: в обоих классах <span class="v"><i>Q</i>₂ = 10</span>. «Средний» ученик написал одинаково.</li>
+      <li class="hidden">Размах: в 7 «А» 18 − 3 = 15, в 7 «Б» 14 − 6 = 8.</li>
+      <li class="hidden">Межквартильный размах: в 7 «А» 13 − 7 = 6, в 7 «Б» 12 − 9 = 3.</li>
+      <li class="hidden">Вывод: в 7 «Б» результаты <span class="g">кучнее</span> — ученики написали примерно одинаково. В 7 «А» есть и очень сильные, и очень слабые работы.</li></ol>
+      <div class="row"><button class="primary nx">Дальше</button><button class="rs">Сначала</button></div></div>
+  </div>
+
+  <h2>Частые ошибки</h2>
+  <div class="mist">
+    <div><span class="bad">Искать квартили в ряду «как записано»</span><br>Сначала ряд нужно <b>упорядочить</b> по возрастанию.</div>
+    <div><span class="bad">Межквартильный размах = <i>Q</i>₃ − <i>Q</i>₂</span><br>Нет: <b><i>Q</i>₃ − <i>Q</i>₁</b>. И не путай его с обычным размахом (наибольшее − наименьшее).</div>
+    <div><span class="bad">При нечётном количестве чисел включать медиану в половины</span><br>Среднее число <b>не входит</b> ни в нижнюю, ни в верхнюю половину.</div>
+    <div><span class="bad">Квартиль — обязательно число из ряда</span><br>Не всегда: он может оказаться <b>между</b> двумя соседними числами, например 5,5.</div>
+    <div><span class="bad"><i>Q</i>₁ — это четверть от наибольшего значения</span><br>Квартиль делит на четыре части <b>количество чисел</b>, а не их величину.</div>
+  </div>
+
+  <h2>Тренажёр</h2>
+  <div class="card quiz" style="max-width:760px">
+    <div class="tabs" id="qtabs" role="group" aria-label="Тип"><button aria-pressed="true" data-t="find">Найди по ряду</button><button aria-pressed="false" data-t="box">Прочитай диаграмму</button><button aria-pressed="false" data-t="idea">Вопросы на понимание</button></div>
+    <div class="q" id="qq"></div><div class="opts" id="qo"></div>
+    <div class="fb" id="qf" aria-live="polite"></div>
+    <div class="row"><button class="primary" id="qn">Следующий пример</button><span class="score" id="qs">Верно: 0</span></div>
+  </div>
+
+  <section id="hwsec">
+    <h2>Домашнее задание</h2>
+    <p>В каждой задаче сначала запишите упорядоченный ряд и отметьте в нём нижнюю и верхнюю половины.</p>
+    <div class="row" style="margin-bottom:18px"><button id="printHw">Распечатать задание</button></div>
+    <div id="hwlist"></div>
+  </section>
+</main>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const f1=n=>Math.round(n*10)/10;
+const fmt=v=>String(f1(v)).replace('.',',').replace('-','−');
+const QN=['<i>Q</i>₁','<i>Q</i>₂','<i>Q</i>₃'];
+
+// ---- расчёт ----
+const med=a=>{const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2};
+const medS=a=>{const m=a.length;return m%2?fmt(a[(m-1)/2]):`(${a[m/2-1]} + ${a[m/2]}) : 2 = ${fmt(med(a))}`};
+function qs(arr){
+  const s=[...arr].sort((x,y)=>x-y), n=s.length, h=n>>1, lo=s.slice(0,h), hi=s.slice(n-h);
+  const q1=med(lo), q2=med(s), q3=med(hi);
+  return {s,n,h,lo,hi,q1,q2,q3,iqr:q3-q1,min:s[0],max:s[n-1],range:s[n-1]-s[0],five:[s[0],q1,q2,q3,s[n-1]]};
+}
+// упорядоченный ряд «фишками»: половины раскрашены, квартили подписаны
+function chips(arr,btn){
+  const {s,n,h}=qs(arr), P=[(h-1)/2,(n-1)/2,n-h+(h-1)/2], T=['Q₁','Q₂','Q₃'];
+  const lab=p=>{const k=P.indexOf(p);return k<0?'':T[k]};
+  let out='';
+  s.forEach((v,i)=>{
+    const c=i<h?'lo':(i>=n-h?'hi':'mid'), L=lab(i), L2=lab(i+.5);
+    out+=`<span class="cell"><small>${L}</small>`+(btn?`<button class="chip ${c}${L?' qm':''}" data-v="${v}" aria-label="Убрать число ${v}">${v}</button>`:`<span class="chip ${c}${L?' qm':''}">${v}</span>`)+'</span>';
+    if(L2)out+=`<span class="cell cut"><small>${L2}</small><span class="bar"></span></span>`;
+  });
+  return out;
+}
+const txtRow=arr=>{const {lo,hi,s,n,h}=qs(arr);
+  return `<span class="b">${lo.join(', ')}</span>${n%2?`, <span class="v">${s[h]}</span>, `:' | '}<span class="r">${hi.join(', ')}</span>`};
+
+// ---- диаграмма размаха ----
+// o: {lo,hi,tk,lb — шкала; rows:[{f:[наим,Q1,Q2,Q3,наиб],lab,c}], dots:[...], ann, spans, alt}
+function box(o){
+  const X=v=>f1(24+(v-o.lo)/(o.hi-o.lo)*352);
+  let y=o.ann?26:6, s='';
+  o.rows.forEach(r=>{
+    if(r.lab){s+=`<text class="rl" x="24" y="${y+8}">${r.lab}</text>`;y+=18;}
+    const [a,b,c,d,e]=r.f, m=y+14;
+    if(o.ann)['наим.','Q₁','Q₂','Q₃','наиб.'].forEach((t,i)=>{s+=`<text class="${i%4?'an':''}" x="${X(r.f[i])}" y="${y-10}">${t}</text>`});
+    s+=`<path class="wh" d="M${X(a)} ${m}H${X(b)}M${X(d)} ${m}H${X(e)}M${X(a)} ${m-8}v16M${X(e)} ${m-8}v16"/>`
+      +`<rect class="bx${r.c?' '+r.c:''}" x="${X(b)}" y="${y}" width="${f1(X(d)-X(b))}" height="28" rx="3"/>`
+      +`<line class="medl" x1="${X(c)}" y1="${y+2}" x2="${X(c)}" y2="${y+26}"/>`;
+    y+=40;
+    if(o.spans){
+      [[b,d,'межквартильный размах'],[a,e,'размах']].forEach(([u,w,t])=>{
+        s+=`<path class="sp" d="M${X(u)} ${y}H${X(w)}M${X(u)} ${y-5}v10M${X(w)} ${y-5}v10"/><text class="spt" x="${f1((X(u)+X(w))/2)}" y="${y+17}">${t}</text>`;y+=34;});
+    }
+  });
+  if(o.dots){
+    const cnt={};let mx=0;
+    o.dots.forEach(v=>{cnt[v]=(cnt[v]||0)+1;mx=Math.max(mx,cnt[v])});
+    y+=mx*11+6;
+    Object.keys(cnt).forEach(v=>{for(let k=0;k<cnt[v];k++)s+=`<circle class="dot" cx="${X(+v)}" cy="${y-9-k*11}" r="4.5"/>`});
+  }
+  s+=`<line class="ax" x1="${X(o.lo)}" y1="${y}" x2="${X(o.hi)}" y2="${y}"/>`;
+  for(let v=o.lo;v<=o.hi;v+=o.tk){
+    const L=(v-o.lo)%o.lb===0;
+    s+=`<line class="ax" x1="${X(v)}" y1="${y}" x2="${X(v)}" y2="${y+(L?8:4)}"/>`;
+    if(L)s+=`<text x="${X(v)}" y="${y+23}">${v}</text>`;
+  }
+  return `<svg viewBox="0 0 400 ${y+30}" role="img" aria-label="${o.alt||'Диаграмма размаха'}">${s}</svg>`;
+}
+const five=f=>`наименьшее ${fmt(f[0])}, первый квартиль ${fmt(f[1])}, медиана ${fmt(f[2])}, третий квартиль ${fmt(f[3])}, наибольшее ${fmt(f[4])}`;
+
+// ---- статичные ряды и диаграммы ----
+document.querySelectorAll('[data-row]').forEach(d=>d.innerHTML=chips(d.dataset.row.split(',').map(Number)));
+const AB=[{f:[3,7,10,13,18],lab:'7 «А»'},{f:[6,9,10,12,14],lab:'7 «Б»',c:'c2'}];
+const FIGS={
+  anat:box({lo:0,hi:20,tk:1,lb:2,ann:true,spans:true,rows:[{f:[2,6,10,16,19]}],alt:'Диаграмма размаха с подписями: наименьшее значение, квартили, наибольшее значение'}),
+  e3:box({lo:0,hi:20,tk:1,lb:2,rows:[{f:[2,5,8,12,18]}],alt:'Диаграмма размаха: '+five([2,5,8,12,18])}),
+  e4:box({lo:0,hi:20,tk:1,lb:2,rows:AB,alt:'Две диаграммы размаха. 7 А: '+five(AB[0].f)+'. 7 Б: '+five(AB[1].f)})
+};
+document.querySelectorAll('[data-f]').forEach(d=>d.innerHTML=FIGS[d.dataset.f]);
+
+// ---- лаборатория ----
+let data=[7,12,3,18,9,14,21,5,11];
+const ord=k=>k+'-е';
+function lab(msg){
+  const q=qs(data), n=q.n, h=q.h;
+  $('lrow').innerHTML=chips(data,true);
+  $('lrow').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(data.length<=4){lab('Оставь хотя бы четыре числа — иначе делить на четыре части нечего.');return;}
+    data.splice(data.indexOf(+b.dataset.v),1);lab();
+  });
+  $('lcalc').innerHTML=
+    `<p>Чисел: <b>${n}</b> — ${n%2?'нечётное':'чётное'} количество. Медиана — ${n%2?ord(h+1)+' число':'полусумма '+h+'-го и '+(h+1)+'-го чисел'}: <span class="v"><i>Q</i>₂ = ${medS(q.s)}</span>.</p>`
+    +`<p>Нижняя половина: <span class="b">${q.lo.join(', ')}</span>, её медиана <span class="b"><i>Q</i>₁ = ${medS(q.lo)}</span>.</p>`
+    +`<p>Верхняя половина: <span class="r">${q.hi.join(', ')}</span>, её медиана <span class="r"><i>Q</i>₃ = ${medS(q.hi)}</span>.</p>`
+    +`<p>Размах: ${q.max} − ${q.min} = <b>${q.range}</b>. Межквартильный размах: ${fmt(q.q3)} − ${fmt(q.q1)} = <span class="g">${fmt(q.iqr)}</span>.</p>`;
+  $('lfig').innerHTML=box({lo:0,hi:30,tk:1,lb:5,rows:[{f:q.five}],dots:q.s,alt:'Точки на числовой прямой и диаграмма размаха: '+five(q.five)});
+  $('lmsg').textContent=msg||'';
+}
+$('ladd').onclick=()=>{
+  const v=+$('lnum').value;
+  if($('lnum').value.trim()===''||!Number.isInteger(v)||v<0||v>30){lab('Введи целое число от 0 до 30.');return;}
+  if(data.length>=15){lab('В наборе уже 15 чисел — убери какое-нибудь, чтобы добавить новое.');return;}
+  data.push(v);lab();
+};
+$('lnum').onkeydown=e=>{if(e.key==='Enter')$('ladd').click()};
+$('lrand').onclick=()=>{data=Array.from({length:rint(6,12)},()=>rint(1,29));lab();};
+lab();
+
+// ---- выброс: размах и межквартильный размах ----
+function out(){
+  const x=+$('osl').value, q=qs([10,12,15,15,18,20,22,25,x]), mean=(137+x)/9;
+  $('oval').textContent=x;
+  $('ofig').innerHTML=box({lo:0,hi:90,tk:5,lb:10,rows:[{f:q.five}],dots:q.s,alt:'Время в минутах: '+five(q.five)});
+  $('ostats').innerHTML=`<div class="chg"><span>Размах</span><b>${q.range}</b></div><div class="chg"><span>Среднее</span><b>${fmt(mean)}</b></div>`
+    +`<div class="same"><span>Медиана</span><b>${fmt(q.q2)}</b></div><div class="same"><span>Межкв. размах</span><b>${fmt(q.iqr)}</b></div>`;
+  $('omsg').innerHTML=x<40?'Пока все значения близки друг к другу. Потяни ползунок вправо.':
+    `Один ученик добирается ${x} мин — и размах вырос до ${q.range}, хотя остальные восемь значений не изменились. А медиана и межквартильный размах <b>остались прежними</b>: они описывают «типичных» учеников и не зависят от одного необычного значения.`;
+}
+$('osl').oninput=out;out();
+
+// ---- пошаговые разборы ----
+function stepper(root){
+  const items=[...root.querySelectorAll('li')], next=root.querySelector('.nx'), reset=root.querySelector('.rs');
+  let i=0;
+  next.onclick=()=>{if(i<items.length-1){i++;items[i].classList.remove('hidden');items[i].classList.add('show');}if(i===items.length-1)next.disabled=true;};
+  reset.onclick=()=>{i=0;items.forEach((li,k)=>{li.classList.toggle('hidden',k>0);li.classList.remove('show')});next.disabled=false;};
+}
+document.querySelectorAll('.ex').forEach(stepper);
+
+// ---- тренажёр ----
+function quiz(gen,ids){
+  let cur,score=0,answered=false;
+  function next(){
+    cur=gen();answered=false;
+    $(ids.q).innerHTML=cur.q;
+    const opts=cur.opts||shuffle([cur.a,...cur.d.slice(0,3)]);
+    $(ids.o).innerHTML=opts.map(o=>`<button data-c="${o===cur.a?1:0}">${o}</button>`).join('');
+    $(ids.o).querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(answered)return;answered=true;
+      const ok=b.dataset.c==='1';
+      b.classList.add(ok?'ok':'no');
+      $(ids.o).querySelector('[data-c="1"]').classList.add('ok');
+      if(ok){score++;$(ids.s).textContent='Верно: '+score;}
+      $(ids.f).innerHTML=(ok?'Верно! ':'Неверно. ')+cur.e;$(ids.f).className='fb '+(ok?'good':'bad');
+    });
+    $(ids.f).textContent='';$(ids.f).className='fb';
+  }
+  $(ids.n).onclick=next;next();
+}
+// правильный ответ + три разных неверных числа, по возрастанию
+function numOpts(a,pool){
+  const d=[];
+  pool.concat([a+1,a-1,a+.5,a-.5,a+2,a+3]).forEach(v=>{if(v>=0&&v!==a&&!d.includes(v)&&d.length<3)d.push(v)});
+  return [a,...d].sort((x,y)=>x-y).map(fmt);
+}
+const IDEAS=[
+  ['Какая часть значений ряда лежит между <i>Q</i>₁ и <i>Q</i>₃?','Примерно половина',['Примерно четверть','Примерно три четверти','Все значения'],'Ниже <i>Q</i>₁ — четверть значений, выше <i>Q</i>₃ — ещё четверть. Между ними остаётся половина.'],
+  ['Второй квартиль <i>Q</i>₂ — это то же самое, что…','Медиана',['Среднее арифметическое','Размах','Наибольшее значение'],'<i>Q</i>₂ делит упорядоченный ряд пополам — это медиана.'],
+  ['Примерно какая часть значений ряда не больше <i>Q</i>₁?','Четверть (25%)',['Половина (50%)','Три четверти (75%)','Десятая часть (10%)'],'Первый квартиль отделяет нижнюю четверть данных.'],
+  ['Примерно какая часть значений ряда не больше <i>Q</i>₃?','Три четверти (75%)',['Четверть (25%)','Половина (50%)','Все (100%)'],'Выше третьего квартиля остаётся только верхняя четверть данных.'],
+  ['Как найти межквартильный размах?','<i>Q</i>₃ − <i>Q</i>₁',['<i>Q</i>₃ − <i>Q</i>₂','Наибольшее − наименьшее','<i>Q</i>₁ + <i>Q</i>₃'],'Межквартильный размах — расстояние между третьим и первым квартилями.'],
+  ['С чего начинают поиск квартилей?','Упорядочивают ряд',['Находят среднее арифметическое','Вычёркивают наибольшее число','Делят сумму чисел на 4'],'Квартили, как и медиану, ищут только в упорядоченном ряду.'],
+  ['К ряду добавили одно очень большое число. Какая характеристика изменится сильнее всего?','Размах',['Медиана','Первый квартиль','Наименьшее значение'],'Размах зависит от наибольшего значения, а квартили и медиана почти не реагируют на одно необычное число.'],
+  ['Что показывает «ящик» на диаграмме размаха?','Значения от <i>Q</i>₁ до <i>Q</i>₃',['Все значения ряда','Значения от наименьшего до медианы','Только медиану'],'Ящик тянется от первого квартиля до третьего — в нём средняя половина данных.'],
+  ['До каких значений доходят «усы» диаграммы размаха?','До наименьшего и наибольшего',['До <i>Q</i>₁ и <i>Q</i>₃','До медианы','До нуля и до среднего'],'Левый ус заканчивается на наименьшем значении, правый — на наибольшем.'],
+  ['Может ли <i>Q</i>₁ быть больше медианы?','Нет, никогда',['Да, если ряд не упорядочен','Да, если чисел нечётное количество','Да, если есть очень большое число'],'Всегда <i>Q</i>₁ ≤ <i>Q</i>₂ ≤ <i>Q</i>₃: первый квартиль — медиана нижней половины.']
+];
+let qtype='find';
+function gen(){
+  if(qtype==='find'){
+    const arr=Array.from({length:rint(6,11)},()=>rint(1,25)), q=qs(arr), k=rint(0,3);
+    const a=[q.q1,q.q2,q.q3,q.iqr][k];
+    return {q:`Дан ряд: ${arr.join(', ')}.<br>Найдите ${k<3?QN[k]:'межквартильный размах'}.`,a:fmt(a),opts:numOpts(a,[q.q1,q.q2,q.q3,q.iqr,q.range]),
+      e:`Упорядоченный ряд: ${txtRow(arr)}. ${QN[0]} = ${fmt(q.q1)}, ${QN[1]} = ${fmt(q.q2)}, ${QN[2]} = ${fmt(q.q3)}`+(k===3?`, ${QN[2]} − ${QN[0]} = ${fmt(q.iqr)}.`:'.')};
+  }
+  if(qtype==='box'){
+    const f=[rint(1,5)];for(let i=1;i<5;i++)f.push(f[i-1]+rint(1,i===4?5:4));
+    const k=rint(0,4), iqr=f[3]-f[1], range=f[4]-f[0], a=[f[1],f[2],f[3],iqr,range][k];
+    const name=[QN[0],'медиану',QN[2],'межквартильный размах','размах'][k];
+    const e=['Первый квартиль — левый край ящика.','Медиана — черта внутри ящика.','Третий квартиль — правый край ящика.',
+      `Ящик тянется от ${f[1]} до ${f[3]}: ${f[3]} − ${f[1]} = ${iqr}.`,`Усы доходят до ${f[0]} и ${f[4]}: ${f[4]} − ${f[0]} = ${range}.`][k];
+    return {q:`<div class="figbox">${box({lo:0,hi:24,tk:1,lb:2,rows:[{f}],alt:'Диаграмма размаха на шкале от 0 до 24'})}</div>Найдите по диаграмме ${name}.`,
+      a:fmt(a),opts:numOpts(a,shuffle([...f,iqr,range,f[3]-f[2],f[2]-f[1]])),e};
+  }
+  const t=rint(0,IDEAS.length+1);
+  if(t===IDEAS.length){
+    const n=rint(7,16), h=n>>1;
+    return {q:`В ряду ${n} чисел. Сколько чисел попадёт в нижнюю половину при поиске <i>Q</i>₁?`,a:String(h),opts:[h-1,h,h+1,n].map(String),
+      e:n%2?`Чисел нечётное количество: медиану не включаем, в каждой половине (${n} − 1) : 2 = ${h}.`:`Чисел чётное количество: ряд делится ровно пополам, в каждой половине ${n} : 2 = ${h}.`};
+  }
+  if(t===IDEAS.length+1){
+    const q1=rint(4,15), d=rint(3,12), q3=q1+d, q2=q1+rint(1,d-1);
+    return {q:`${QN[0]} = ${q1}, ${QN[1]} = ${q2}, ${QN[2]} = ${q3}. Чему равен межквартильный размах?`,a:fmt(d),opts:numOpts(d,[q3-q2,q2-q1,q3,q1+q3]),
+      e:`${QN[2]} − ${QN[0]} = ${q3} − ${q1} = ${d}.`};
+  }
+  const [q,a,d,e]=IDEAS[t];
+  return {q,a,d,e};
+}
+quiz(gen,{q:'qq',o:'qo',f:'qf',s:'qs',n:'qn'});
+$('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{qtype=b.dataset.t;$('qtabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('qn').click();});
+
+// ---- домашнее задание ----
+const hwFig=o=>`<div class="figbox l">${box(Object.assign({lo:0,hi:20,tk:1,lb:2},o))}</div>`;
+const HW=[
+ ['простой','Найдите квартили ряда: 7, 3, 9, 4, 6, 2, 8.'],
+ ['простой','Дан упорядоченный ряд: 5, 8, 12, 14, 15, 19, 21, 24. Найдите <i>Q</i>₁, <i>Q</i>₂, <i>Q</i>₃ и межквартильный размах.'],
+ ['простой','По диаграмме найдите наименьшее и наибольшее значения, квартили, размах и межквартильный размах.',hwFig({rows:[{f:[3,6,9,14,17]}]})],
+ ['простой','Известно, что наименьшее значение ряда равно 6, наибольшее — 40, <i>Q</i>₁ = 14, <i>Q</i>₃ = 23,5. Найдите размах и межквартильный размах.'],
+ ['средний','Число мячей, забитых командой в 11 матчах: 2, 0, 3, 1, 1, 4, 2, 5, 0, 3, 2. Найдите квартили и постройте диаграмму размаха («ящик с усами»).'],
+ ['средний','Десять учеников записали, сколько минут они делали домашнее задание: 40, 55, 30, 90, 45, 60, 35, 50, 70, 45. Найдите квартили и межквартильный размах. Сколько учеников потратили не меньше <i>Q</i>₃ минут?'],
+ ['средний','На диаграммах — результаты контрольной в двух классах. В каком классе медиана выше? В каком классе результаты более кучные? Ответ обоснуйте числами.',
+   hwFig({rows:[{f:[5,8,11,15,19],lab:'7 «А»'},{f:[7,10,12,14,16],lab:'7 «Б»',c:'c2'}]})],
+ ['средний','Дан ряд: 25, 28, 30, 31, 33, 35, 36, 38, 95. Найдите размах и межквартильный размах. Какая из этих характеристик лучше описывает разброс «типичных» значений ряда? Почему?'],
+ ['сложный','Придумайте ряд из восьми чисел, у которого <i>Q</i>₁ = 4, <i>Q</i>₂ = 7, <i>Q</i>₃ = 10.'],
+ ['сложный','К ряду 3, 5, 6, 8, 10, 12, 15 приписали число <i>x</i>, большее 15. Найдите квартили старого и нового рядов. Зависят ли квартили нового ряда от <i>x</i>?']
+];
+$('hwlist').innerHTML=HW.map(([t,q,f],i)=>`<div class="hw"><h3>Задание ${i+1}<span class="tag">${t}</span></h3><p>${q}</p>${f||''}<p class="ans">Решение:</p><div class="space"></div></div>`).join('');
+$('printHw').onclick=()=>{document.body.classList.add('print-hw');window.print();};
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-hw'));
+
+})();</script></body></html>
